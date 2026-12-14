@@ -29,7 +29,7 @@ import {
 import {type FormEvent, useEffect, useState} from "react";
 import {Field, FieldGroup, FieldLabel} from "@/components/ui/field";
 import {Input} from "@/components/ui/input";
-import makeAPatient from "@/app/_patient/patients";
+import makeAPatient from "@/app/api/patient/patients";
 import {toast} from "@/components/ui/toast";
 
 export function NavUser() {

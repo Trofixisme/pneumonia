@@ -25,7 +25,10 @@ export function NavMain({
     icon?: typeof HugeiconsFreeIcons
     isActive?: boolean
     items?: {
+      key: string
+      isActive?: boolean,
       title: string
+      subtitle: string | null
       url: string
     }[]
   }[]
@@ -47,11 +50,14 @@ export function NavMain({
               <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90" />
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <SidebarMenuSub>
+              <SidebarMenuSub className="gap-2">
                 {item.items?.map((subItem) => (
-                  <SidebarMenuSubItem key={subItem.title}>
-                    <SidebarMenuSubButton render={<a href={subItem.url} />}>
-                      <span>{subItem.title}</span>
+                  <SidebarMenuSubItem key={subItem.key}>
+                    <SidebarMenuSubButton size="md" isActive={subItem.isActive} render={<a href={subItem.url} />}>
+                      <span className="w-full ">{subItem.title}</span>
+                      {subItem.subtitle && (
+                          <span className="text-xs text-muted-foreground overflow-clip w-fit">{subItem.subtitle}</span>
+                      )}
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
                 ))}

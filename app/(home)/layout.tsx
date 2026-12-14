@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "../globals.css";
 import { cn } from "@/lib/utils";
-import { AppSidebar } from "@/components/app-sidebar";
 import {
-  SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import PatientsSideBar from "@/app/(home)/PatientsSideBar";
+import {Suspense} from "react";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -35,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <SidebarProvider>
-          <PatientsSideBar/>
+          <Suspense fallback={null}>
+            <PatientsSideBar/>
+          </Suspense>
           {/*<SidebarInset>*/}
             {children}
           {/*</SidebarInset>*/}

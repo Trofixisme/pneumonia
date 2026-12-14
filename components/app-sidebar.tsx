@@ -1,4 +1,4 @@
-"use client";
+'use client'
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,8 +20,7 @@ import {
     HospitalBed02Icon,
 } from "@hugeicons/core-free-icons";
 import {HugeiconsIcon} from "@hugeicons/react";
-import {getAllPatients} from "@/app/_patient/patients";
-import {useEffect, useRef, useState} from "react";
+import {useEffect} from "react";
 
 export function AppSidebar({patients} : {patients: {
         id: number
@@ -34,11 +33,13 @@ export function AppSidebar({patients} : {patients: {
     }[]}) {
   const pathname = usePathname();
 
-  authClient.getSession().then((session) => {
-      if (!session.data?.user) {
-          location.replace("/login");
-      }
-  })
+  useEffect(() => {
+      authClient.getSession().then((session) => {
+          if (!session.data?.user) {
+              location.replace("/login");
+          }
+      })
+  }, [])
 
   return (
     <Sidebar collapsible="icon">
@@ -64,13 +65,15 @@ export function AppSidebar({patients} : {patients: {
                       {
                           isActive: true,
                           title: "Patients",
-                          url: "",
+                          url: pathname as string,
                           icon: HospitalBed02Icon,
                           items: patients.map((item) => {
                               return {
-                                  key: item,
+                                  isActive: pathname?.endsWith(`patients/${item.id}`),
+                                  key: item.id.toString(),
+                                  subtitle: item.phone,
                                   title: item.firstName.substring(0, 1).toLocaleUpperCase() + item.firstName.substring(1) + " " + item.lastName.substring(0, 1).toLocaleUpperCase() + item.lastName.substring(1),
-                                  url: ""
+                                  url: `/patients/${item.id}`
                               }
                           }),
                       }
