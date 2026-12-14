@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem, SidebarRail, SidebarTrigger,
+} from "@/components/ui/sidebar";
+import {authClient} from "@/lib/auth-client";
+import {NavUser} from "@/components/sidebar-footer";
+import {NavMain} from "@/components/nav-main";
+import {
+    Home07Icon,
+    HospitalBed02Icon,
+} from "@hugeicons/core-free-icons";
+import {HugeiconsIcon} from "@hugeicons/react";
+import {getAllPatients} from "@/app/_patient/patients";
+import {useEffect, useRef, useState} from "react";
+
+export function AppSidebar({patients} : {patients: {
+        id: number
+        ownerId: string
+        firstName: string
+        lastName: string
+        phone: string | null
+        createdAt: Date | null
+        updatedAt: Date | null
+    }[]}) {
+  const pathname = usePathname();
+
+  authClient.getSession().then((session) => {
+      if (!session.data?.user) {
+          location.replace("/login");
+      }
+  })
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <div className="flex justify-end h-10">
+          <SidebarTrigger aria-label="Toggle sidebar" />
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+              <SidebarMenuItem key="/">
+                <SidebarMenuButton
+                  render={<Link href={"/"} />}
+                  isActive={pathname === "/"}
+                >
+                <HugeiconsIcon icon={Home07Icon} />
+                  Home
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+                  <NavMain items={[
+                      {
+                          isActive: true,
+                          title: "Patients",
+                          url: "",
+                          icon: HospitalBed02Icon,
+                          items: patients.map((item) => {
+                              return {
+                                  key: item,
+                                  title: item.firstName.substring(0, 1).toLocaleUpperCase() + item.firstName.substring(1) + " " + item.lastName.substring(0, 1).toLocaleUpperCase() + item.lastName.substring(1),
+                                  url: ""
+                              }
+                          }),
+                      }
+                  ]}/>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+      </SidebarContent>
+        <NavUser/>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
