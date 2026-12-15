@@ -20,7 +20,7 @@ import {
     HospitalBed02Icon,
 } from "@hugeicons/core-free-icons";
 import {HugeiconsIcon} from "@hugeicons/react";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 
 export function AppSidebar({patients} : {patients: {
         id: number
@@ -44,11 +44,16 @@ export function AppSidebar({patients} : {patients: {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="flex justify-end h-10">
-          <SidebarTrigger aria-label="Toggle sidebar" />
+        <div className="flex flex-col w-full">
+            <div className="flex flex-col w-full items-end">
+                <SidebarTrigger aria-label="Toggle sidebar" />
+            </div>
+            <Link href="/" className="text-3xl font-extralight pt-5 overflow-hidden whitespace-nowrap text-clip">
+                Lumonia
+            </Link>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="pt-2">
           <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>

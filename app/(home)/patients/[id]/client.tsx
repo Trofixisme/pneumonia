@@ -1,11 +1,16 @@
 'use client'
 
 import {useDropzone} from "react-dropzone";
-import {Suspense} from "react";
+import {FormEvent, Suspense} from "react";
 import {Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
+import {scan} from "@/src/db/scan";
 import {Button} from "@/components/ui/button";
+import Image from "next/image";
+import {addScan} from "@/app/api/scan";
+import {toast} from "@/components/ui/toast";
+import {Field, FieldGroup} from "@/components/ui/field";
 
-export default function PatientPage({patient}: {patient: {
+export default function PatientPage({patient, scans}: {patient: {
         id: number
         ownerId: string
         firstName: string
@@ -13,15 +18,15 @@ export default function PatientPage({patient}: {patient: {
         phone: string | null
         createdAt: Date | null
         updatedAt: Date | null
-    }
-}) {
+    }, scans?: typeof scan.$inferSelect[]} ) {
 
     const {acceptedFiles, getRootProps, getInputProps} = useDropzone();
 
     const files = acceptedFiles.map(file => (
-        <>
-            <img src={URL.createObjectURL(file)} width="100" height="100" />
-        </>
+        <div className="flex border-3 h-40 w-40 rounded-3xl items-center" key={file.name}>
+            <Image src={URL.createObjectURL(file)} className="w-full h-full object-cover rounded-[19px]" width={100}
+                   height={0} alt={"Your Scan"}/>
+        </div>
     ));
 
     const labels = [
@@ -35,6 +40,23 @@ export default function PatientPage({patient}: {patient: {
         }
     ]
 
+    async function submitScan(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+
+        acceptedFiles[0].handle?.getFile().then((file) => {
+            addScan({
+                ownerPatient: patient.id,
+                usedModel: formData.get("model")!.toString(),
+            }, file).then(r => {
+                console.log(r);
+                toast.add({
+                    description: r?.toString() ?? "Success"
+                })
+            });
+        })
+    }
+
     return (
         <main className="flex flex-col h-dvh w-dvh flex-1 items-start p-6 gap-6">
             <Suspense fallback={null}>
@@ -46,46 +68,81 @@ export default function PatientPage({patient}: {patient: {
                     <hr/>
                 </div>
             </Suspense>
-            <div className="flex flex-col gap-10 w-full">
-                <div {...getRootProps({className: "dropzone flex h-80 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border px-6 py-12 text-center"})}>
-                    <input {...getInputProps()} />
-                    <p className="text-2xl font-bold">Drop a scan</p>
-                    <p className="text-sm text-muted-foreground">Or choose one from your device</p>
-                </div>
-                <div className="flex flex-row gap-2 items-center">
-                    <p className="text-lg">Model</p>
-                    <Select items={labels}>
-                        <SelectTrigger className="w-[290px]">
-                            <SelectValue placeholder="Select a Model" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                {labels.map((label) => (
-                                    <SelectItem key={label.value} value={label.value}>
-                                        {label.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                    <div className="flex gap-10 w-full ml-3">
-                        <Button className="font-bold pt-5 pb-5 pl-8 pr-8">Scan</Button>
+            <div className="flex flex-col gap-6 w-full">
+                <form onSubmit={submitScan} className="contents">
+                    <div {...getRootProps({className: "dropzone flex h-80 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border px-6 py-12 text-center"})}>
+                        <input {...getInputProps()} />
+                        <p className="text-2xl font-bold">Drop a scan</p>
+                        <p className="text-sm text-muted-foreground">Or choose one from your device</p>
                     </div>
-                </div>
+                    <FieldGroup>
+                        <Field>
+                            <div className="flex flex-row gap-2 items-center">
+                                <p className="text-lg">Model</p>
+                                        <Select required name='model' items={labels}>
+                                            <SelectTrigger className="w-fit">
+                                                <SelectValue placeholder="Select a Model" />
+                                            </SelectTrigger>
+                                            <SelectContent className="w-fit">
+                                                <SelectGroup>
+                                                    {labels.map((label) => (
+                                                        <SelectItem key={label.value} value={label.value}>
+                                                            {label.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+                                <div className="flex gap-10 w-full ml-3">
+                                    <Button type="submit" className="font-bold pt-5 pb-5 pl-8 pr-8">Scan</Button>
+                                </div>
+                            </div>
+                        </Field>
+                    </FieldGroup>
+                </form>
+                <aside>
+                    {files}
+                </aside>
                 <div className="flex flex-col w-full gap-3">
                     <hr/>
                     <p className="text-3xl font-bold mb-3">Scan History</p>
-                    <div className="h-full flex flex-row overflow-scroll overflow-x-scroll snap-start snap-proximity scroll-fade scrollbar-none gap-7 pb-10">
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
-                        <div className="min-w-50 h-50 border rounded-4xl"/>
+                    <div className="flex-wrap flex-row flex items-stretch gap-7 pb-3">
+                        {scans?.map((scan) => {
+                            return (
+                                <div className="flex flex-col min-w-55 h-55 border rounded-4xl" key={scan.id}>
+                                    {scan.image ?
+                                        <Image src={`/${scan.image}`} width={100} height={0} className="w-full h-25 object-cover rounded-t-[24px]" alt="Screenshot" />
+                                        : <></>
+                                    }
+                                    <div className="flex flex-col h-full w-full p-2 justify-between">
+                                        <div className="flex flex-col w-full h-full gap-1.5">
+                                            <div className="flex flex-row justify-between">
+                                                <p className="font-bold text-sm">{scan.createdAt?.toDateString()}</p>
+                                                <div className="flex bg-black text-white rounded-full w-fit items-center justify-center align-middle">
+                                                    <p className="text-[11px] ml-2 mr-2 capitalize">{scan.usedModel == "transfer-learning" ? "TL" : scan.usedModel == "CNN" ? "CNN" : "Unknown"}</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-row justify-between">
+                                                <div className="flex items-center gap-1">
+                                                    {scan.scanVerdict == 'pneumonia' ?
+                                                        <div className="h-3 w-3 bg-red-500 rounded-full"/>
+                                                        : <></>
+                                                    }
+                                                    <p className="flex flex-row text-sm capitalize font-bold">{scan.scanVerdict}</p>
+                                                </div>
+                                                <p className="text-sm">{scan.score}%</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-col w-full gap-2">
+                                            <hr/>
+                                            <p className="pl-1 text-sm font-bold capitalize">
+                                                {patient.firstName + ' ' + patient.lastName}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
             </div>
