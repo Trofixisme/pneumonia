@@ -49,15 +49,20 @@ export function Home({patients, scanHistory} : {patients: {
     async function submitScan(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
+        const selectedFile = acceptedFiles[0];
+        if (!selectedFile) {
+            toast.add({description: "Please select an X-ray image first"});
+            return;
+        }
 
-        acceptedFiles[0].handle?.getFile().then((file) => {
+        selectedFile.handle?.getFile().then((file) => {
+            if (!file) return;
             addScan({
                 ownerPatient: Number.parseInt(formData.get("patient")!.toString()),
                 usedModel: formData.get("model")!.toString(),
             }, file).then(r => {
-                console.log(r);
                 toast.add({
-                    description: r?.toString() ?? "Success"
+                    description: "error" in r ? r.error : `${r.verdict} (${r.score}%)`
                 })
             });
         })
@@ -65,7 +70,7 @@ export function Home({patients, scanHistory} : {patients: {
 
     return (
         <>
-            <main className="flex flex-col h-dvh flex-1 w-full justify-between p-6">
+            <main className="flex flex-col h-dvh w-full justify-between p-6">
                 <div className="flex flex-col w-full gap-14">
                     <p className="text-4xl font-bold">Home</p>
                     <form onSubmit={submitScan} method="POST">
@@ -133,10 +138,10 @@ export function Home({patients, scanHistory} : {patients: {
                     {files}
                 </aside>
                 <br/>
-                <div className="flex flex-col w-full">
+                <div className="flex flex-col">
                     <hr/>
                     <p className="text-xl font-bold mb-5 mt-1">Recents</p>
-                    <div className="flex gap-7 overflow-x-scroll overflow-scroll scroll-fade">
+                    <div className="flex flex-row space-x-6 no-scrollbar overflow-x-auto pb-5">
                         {scanHistory?.map((scan) => {
                             return (
                                 <div className="flex flex-col min-w-53 h-53 border rounded-4xl" key={scan.id}>

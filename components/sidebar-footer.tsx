@@ -98,7 +98,7 @@ export function NavUser() {
                       <DropdownMenuItem className="w-full" onClick={() => {
                         setIsCreatePatientDialogOpen(true)
                       }}>Add a patient</DropdownMenuItem>
-                      <DropdownMenuItem className="w-full">Add a scan</DropdownMenuItem>
+                      {/*<DropdownMenuItem className="w-full">Add a scan</DropdownMenuItem>*/}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <Dialog open={isCreatePatientDialogOpen} onOpenChange={() => setIsCreatePatientDialogOpen(!isCreatePatientDialogOpen)}>

@@ -22,6 +22,9 @@ export default function PatientPage({patient, scans}: {patient: {
 
     const {acceptedFiles, getRootProps, getInputProps} = useDropzone();
 
+    const pneumoniaCases = scans?.filter((scan) => scan.scanVerdict.toLowerCase() === "pneumonia").length ?? 0;
+    const normalCases = scans?.filter((scan) => scan.scanVerdict.toLowerCase() === "normal").length ?? 0;
+
     const files = acceptedFiles.map(file => (
         <div className="flex border-3 h-40 w-40 rounded-3xl items-center" key={file.name}>
             <Image src={URL.createObjectURL(file)} className="w-full h-full object-cover rounded-[19px]" width={100}
@@ -43,31 +46,48 @@ export default function PatientPage({patient, scans}: {patient: {
     async function submitScan(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
+        const selectedFile = acceptedFiles[0];
+        if (!selectedFile) {
+            toast.add({description: "Please select an X-ray image first"});
+            return;
+        }
 
-        acceptedFiles[0].handle?.getFile().then((file) => {
+        selectedFile.handle?.getFile().then((file) => {
+            if (!file) return;
             addScan({
                 ownerPatient: patient.id,
                 usedModel: formData.get("model")!.toString(),
             }, file).then(r => {
-                console.log(r);
                 toast.add({
-                    description: r?.toString() ?? "Success"
+                    description: "error" in r ? r.error : `${r.verdict} (${r.score}%)`
                 })
             });
         })
     }
 
     return (
-        <main className="flex flex-col h-dvh w-dvh flex-1 items-start p-6 gap-6">
-            <Suspense fallback={null}>
-                <div className="flex flex-col w-full">
-                    <p className="text-4xl font-bold">Patient</p>
-                    <p className="text-xl text-muted-foreground capitalize">{patient.firstName + " " + patient.lastName}</p>
-                </div>
-                <div>
-                    <hr/>
-                </div>
-            </Suspense>
+        <main className="flex flex-col h-dvh w-full flex-1 items-start p-6 gap-6">
+            <div className="flex flex-col w-full gap-4">
+                <Suspense fallback={null}>
+                    <div className="flex flex-col w-full">
+                        <p className="text-4xl font-bold">Patient</p>
+                        <p className="text-xl text-muted-foreground capitalize">{patient.firstName + " " + patient.lastName}</p>
+                    </div>
+                    <div>
+                        <hr/>
+                    </div>
+                </Suspense>
+                <section aria-label="Case totals" className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1 rounded-xl border-2 border-red-200 p-5 justify-center">
+                        <p className="text-sm text-muted-foreground self-center">Pneumonia</p>
+                        <p className="text-3xl font-bold self-center text-red-400" aria-live="polite">{pneumoniaCases}</p>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-xl border-2 p-5">
+                        <p className="text-sm text-muted-foreground self-center">Normal cases</p>
+                        <p className="text-3xl font-bold self-center" aria-live="polite">{normalCases}</p>
+                    </div>
+                </section>
+            </div>
             <div className="flex flex-col gap-6 w-full">
                 <form onSubmit={submitScan} className="contents">
                     <div {...getRootProps({className: "dropzone flex h-80 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border px-6 py-12 text-center"})}>
